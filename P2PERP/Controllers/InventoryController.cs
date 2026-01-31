@@ -190,6 +190,13 @@ namespace P2PERP.Controllers
             var result = await bal.GetTotalBinHSB();
             return Json(result, JsonRequestBehavior.AllowGet);
         }
+
+        // Get inventory dashboard metrics (Value-based)
+        public async Task<JsonResult> GetInventoryDashboardMetricsHSB(DateTime? fromDate, DateTime? toDate, string category)
+        {
+            var data = await bal.GetInventoryDashboardMetricsHSB(fromDate, toDate, category);
+            return Json(data, JsonRequestBehavior.AllowGet);
+        }
         #endregion
 
         #region Divyani
@@ -219,6 +226,7 @@ namespace P2PERP.Controllers
                     InventoryDRB ReceiveMaterial = new InventoryDRB
                     {
                         GRNCode = dr["GRNCode"].ToString(),
+                        SupplierName = dr["SupplierName"].ToString(),
                         AddedDate = Convert.ToDateTime(dr["AddedDate"]).ToString("dd/MM/yyyy"),
                     };
 
