@@ -83,6 +83,7 @@
     <link rel="stylesheet" href="~/Content/toastr.min.css" />
     <link href="~/Content/dataTables.bootstrap5.min.css" rel="stylesheet" />
 
+
     <!-- jQuery -->
     <script src="~/Scripts/jquery-3.7.1.min.js"></script>
     <script src="~/Scripts/jquery-ui.min.js"></script>
@@ -134,8 +135,76 @@
 
 
 
-    <style>
+        /* Animated Background */
+        .layout-wrapper::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-image: radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.05) 0%, transparent 50%), radial-gradient(circle at 40% 20%, rgba(102, 126, 234, 0.03) 0%, transparent 50%);
+            animation: backgroundMove 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
 
+        @@keyframes backgroundMove {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(30px, 30px);
+            }
+        }
+
+        .layout-wrapper {
+            position: relative;
+        }
+
+        .layout-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Page Transitions */
+        .layout-page {
+            animation: pageSlideIn 0.5s ease-out;
+        }
+        /* Modal Enhancement */
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+
+            .modal-header .btn-close {
+                filter: brightness(0) invert(1);
+                opacity: 0.8;
+            }
+
+                .modal-header .btn-close:hover {
+                    opacity: 1;
+                }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 1rem 1.5rem;
+        }
 
 
         /* Enhanced Toast Styles */
@@ -146,45 +215,40 @@
             box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
         }
 
-        .toast-error {
-            background-color: #dc3545 !important;
-            color: white !important;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+                .toast-error {
+                    background-color: #dc3545 !important;
+                    color: white !important;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+                }
+
+                .toast-info {
+                    background-color: #17a2b8 !important;
+                    color: white !important;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+                }
+
+                .toast-warning {
+                    background-color: #ffc107 !important;
+                    color: #212529 !important;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+                }
+
+        /* Enhanced Navbar */
+        .navbar-detached {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+            margin: 12px;
+/*            padding: 0.5rem 1rem;*/
+            padding:0px 20px 0px 20px !important;
+            background: linear-gradient(180deg, #60a5fa 0%, #a78bfa 100%);
         }
 
-        .toast-info {
-            background-color: #17a2b8 !important;
-            color: white !important;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
-        }
-
-        .toast-warning {
-            background-color: #ffc107 !important;
-            color: #212529 !important;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
-        }
-
-        /* Export buttons container */
-        .dt-buttons {
-            display: flex;
-            gap: 0.6rem;
-            margin-bottom: 0.8rem;
-        }
-
-        /* Base button style */
-        .dt-button {
-            border: none !important;
-            color: #fff !important;
-            font-weight: 500;
-            border-radius: 10px !important;
-            padding: 8px 14px !important;
-            transition: all 0.25s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+        /* Enhanced Sidebar */
+        .layout-menu {
+            background: linear-gradient(180deg, #60a5fa 0%, #a78bfa 100%);
         }
 
             /* Hover effects */
@@ -198,120 +262,183 @@
             background: rgb(120, 129, 122, 0.30);
         }
 
-        .buttons-pdf {
-            background: rgb(120, 129, 122, 0.30);
+        /* Enhanced Cards with 3D Effect */
+        .card {
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: none;
+            background: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            position: relative;
         }
 
-        .buttons-excel {
-            background: rgb(120, 129, 122, 0.30);
-        }
+            .card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            }
 
-        .buttons-copy {
-            background: rgb(120, 129, 122, 0.30);
-        }
+            .card:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            }
 
-        .buttons-csv {
-            background: rgb(120, 129, 122, 0.30);
-        }
-
-
-
-
-
-
-
-
-
-
-
-        table th {
-            border-top: none;
+        /* Enhanced Buttons with Glow Effect */
+        .btn {
+            border-radius: 12px;
             font-weight: 600;
-            white-space: nowrap; /* Prevents text wrapping */
-            text-overflow: ellipsis; /* Adds "..." if text is too long */
-            overflow: hidden; /* Hides overflow text */
+            padding: 12px 30px;
+            transition: all 0.3s ease;
+            border: none;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
         }
 
-
-        /* Remove default stripe background */
-        table.dataTable.stripe tbody tr.odd,
-        table.dataTable.display tbody tr.odd,
-        table.dataTable tbody tr.odd {
-            background-color: #ffffff !important;
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
 
-        /* Even rows (ensure also white) */
-        table.dataTable.stripe tbody tr.even,
-        table.dataTable.display tbody tr.even,
-        table.dataTable tbody tr.even {
-            background-color: #ffffff !important;
+            .btn-primary::before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transform: translate(-50%, -50%);
+                transition: width 0.6s, height 0.6s;
+            }
+
+            .btn-primary:hover::before {
+                width: 300px;
+                height: 300px;
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+            }
+
+        /* Enhanced Tables with Gradient Headers */
+        .dataTables_wrapper .table {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
         }
 
-        /* Maintain hover highlight */
-        table.dataTable tbody tr:hover {
-            background-color: #f8f9fa !important;
-            transition: background-color 0.2s ease-in-out;
-        }
-
-        /* Table header remains dark */
-        table.dataTable thead th {
-            background-color: #212529 !important;
+        .dataTable th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border: none !important;
+            font-weight: 600;
             color: #ffffff !important;
-            text-align: center;
+            padding: 18px 15px !important;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
         }
 
-        /* Optional: give entire table a clean white background */
-        table.dataTable {
-            background-color: #ffffff !important;
-            border-radius: 8px !important;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-            overflow: hidden;
+        .dataTable tbody tr {
+            transition: all 0.3s ease;
         }
 
-
-        .table-responsive {
-            border-radius: 0.5rem;
-            overflow: hidden;
-        }
-
-        /*  Compact Table Row Size */
-        .table td, .table th {
-            padding: 0.35rem 0.5rem !important;
-            font-size: 0.78rem;
-            vertical-align: middle;
-        }
-
-        .btn-delete {
-            padding: 2px 6px !important;
-            font-size: 0.70rem !important;
-        }
-
-            .btn-delete i {
-                font-size: 0.75rem !important;
+            .dataTable tbody tr:hover {
+                background: linear-gradient(90deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+                transform: scale(1.01);
             }
 
-
-        @@media (max-width: 768px) {
-            .form-control, .form-select, .btn, .table td, .table th {
-                font-size: 0.85rem;
-            }
+        /* Enhanced Form Controls with Focus Glow */
+/*        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e1e5e9;
+            padding: 12px 18px;
+            transition: all 0.3s ease;
+            background: white;
         }
 
-        button.dt-button.processing,
-        div.dt-button.processing {
-            pointer-events: auto !important;
-            opacity: 1 !important;
-            background: none !important;
-        }
+            .form-control:focus, .form-select:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+                transform: translateY(-2px);
+            }*/
+    </style>*@
 
-            button.dt-button.processing:after {
-                content: none !important;
-            }
-    </style>
+    .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    border-color: #86b7fe;
+    }
 
+    .btn {
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card {
+    border: none;
+    }
+
+    .table th {
+    border-top: none;
+    font-weight: 600;
+    }
+
+    .table-responsive {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    }
+
+    /*  Compact Table Row Size */
+    .table td, .table th {
+    padding: 0.35rem 0.5rem !important;
+    font-size: 0.78rem;
+    vertical-align: middle;
+
+    }
+
+    .btn-delete {
+    padding: 2px 6px !important;
+    font-size: 0.70rem !important;
+    }
+
+    .btn-delete i {
+    font-size: 0.75rem !important;
+    }
+
+
+    @@media (max-width: 768px) {
+    .form-control, .form-select, .btn, .table td, .table th {
+    font-size: 0.85rem;
+    }
+    }
+    </style>*@
+
+
+   
 
 </head>
 <body>
+    @*<script>
+        document.querySelector('.layout-menu-toggle').addEventListener('click', function () {
+            document.getElementById('layout-menu').classList.toggle('collapsed');
+        });
+    </script>*@
+
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5DDHKGP" height="0" width="0" style="display: none; visibility: hidden"></iframe></noscript>
 
     <!-- Layout wrapper -->

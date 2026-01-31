@@ -364,6 +364,8 @@ namespace P2PLibray.Inventory
 
         public string StaffCode { get; set; }
 
+        public string Reasonforrejection { get; set; }
+
     }
     #endregion Mayur
     public class Inventory

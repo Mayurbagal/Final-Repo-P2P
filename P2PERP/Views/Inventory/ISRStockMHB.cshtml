@@ -7,7 +7,7 @@
 
 
     <!-- 📋 Table -->
-    <div class="table-responsive shadow-lg rounded container-fluid">
+    <div class="table-responsive shadow-sm rounded container-fluid bg-white">
         <h3 class="text-center text-primary fw-bold "> ISR & JIT Stock  </h3>
         <!-- Date Range Picker -->
         <div class="mb-3">
@@ -444,6 +444,8 @@
                 });
 
                 $('#inventoryTable').DataTable().draw();
+
+
 
                 // remove filter after each draw
                 $.fn.dataTable.ext.search.pop();

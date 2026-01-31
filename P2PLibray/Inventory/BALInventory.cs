@@ -12,9 +12,16 @@ using static P2PLibray.Inventory.Inventory;
 
 namespace P2PLibray.Inventory
 {
-    public class BALInventory
+    public abstract class baseinventort
+    {
+        public abstract Task<List<InventoryMHB>> StockplanningMHB();
+    }
+
+    public class BALInventory:baseinventort
+
     {
         MSSQL obj = new MSSQL();
+        
 
 
         #region Rutik
@@ -2543,7 +2550,7 @@ namespace P2PLibray.Inventory
         /// Retrieves stock planning data for MHB by executing the 'StockAnalysisMHB' flag.
         /// </summary>
         /// <returns>List of inventory items with stock status.</returns>
-        public async Task<List<InventoryMHB>> StockplanningMHB()
+        public override async Task<List<InventoryMHB>> StockplanningMHB()
         {
             List<InventoryMHB> lst = new List<InventoryMHB>();
             Dictionary<string, string> paradic = new Dictionary<string, string>();
@@ -2588,203 +2595,6 @@ namespace P2PLibray.Inventory
             InventoryMHB itm = new InventoryMHB();
 
             for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
             {
@@ -2934,7 +2744,7 @@ namespace P2PLibray.Inventory
         /// Fetches all saved MRP plan headers for MHB.
         /// </summary>
         /// <returns>Dataset containing MRP plan list.</returns>
-        public async Task<DataSet> fetchplandetailsMHB()
+        public async Task<DataSet> fetchplanMHB()
         {
             Dictionary<string, string> paradic = new Dictionary<string, string>();
             paradic.Add("@flag", "fetchPlanDetailsMHB");
@@ -2948,7 +2758,7 @@ namespace P2PLibray.Inventory
         /// </summary>
         /// <param name="MRPCode">The MRP code to search.</param>
         /// <returns>Dataset with plan details.</returns>
-        public async Task<DataSet> showplanMHB(string MRPCode)
+        public async Task<DataSet> fetchplanMHB(string MRPCode)
         {
             Dictionary<string, string> paradic = new Dictionary<string, string>();
             paradic.Add("@flag", "showplandetailsMHB");

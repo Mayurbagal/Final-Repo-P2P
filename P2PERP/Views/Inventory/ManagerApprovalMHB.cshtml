@@ -2,10 +2,10 @@
     ViewBag.Title = "ManagerApprovalMHB";
 }
 
-<div class="main-content container-fluid ">
+<div class="main-content mt-2 container-fluid  ">
 
 
-    <div class="container mt-4 bg-white">
+    <div class="container mt-4 shadow-sm rounded  bg-white ">
         <h3 class=" mb-1 text-center text-primary"> Manager Approval Panel</h3>
         <div class="mb-3">
             <div class="input-group" style="max-width: 280px;">
@@ -17,7 +17,7 @@
         </div>
 
         <div class="table-responsive">
-            <table id="plansTable" class="table table-hover table-bordered align-middle text-center shadow-sm">
+            <table id="plansTable" class="table table-striped table-hover table-bordered align-middle">
                 <thead class="table-dark">
                     <tr>
                         <th><input type="checkbox" id="selectAll" /></th> <!-- ✅ Select All -->
@@ -64,8 +64,15 @@
                         </div>
                     </div>
 
+                    @*<div class="row-mb-6"">
+        <div class="col-md-6">
+            <label for="description" class="form-label fw-bold text-dark">Reason for Rejection:</label>
+            <textarea class="form-control form-control-sm shadow-sm text-dark bg-light" id="modalreason" name="Description" rows="1" readonly></textarea>
+            </div>
+        </div>*@
+
                     <div class="table-responsive mb-3">
-                        <table id="modalItemTable" class="table table-hover table-bordered align-middle text-center shadow-sm">
+                        <table id="modalItemTable" class="table table-striped table-hover table-bordered align-middle">
                             <thead class="table-dark ">
                                 <tr>
                                     <th>Sr No</th>
@@ -81,6 +88,14 @@
                         </table>
                     </div>
 
+                    @*<div class="row mb-3 text-center">
+            <div class="col-md-12">
+                <label class="form-label form-label-sm fw-bold text-dark">Reason for Rejection</label>
+                <div id="modalreason" class=" form-control bg-light form-control-sm  text-dark shadow-sm"></div>
+            </div>
+        </div>*@
+
+
                     <div class="row mb-3 text-center">
                         <div class="col-md-6">
                             <label class="form-label form-label-sm fw-bold text-dark">From Date:</label>
@@ -91,6 +106,19 @@
                             <div id="modaltodate" class="text-muted"></div>
                         </div>
                     </div>
+
+
+                    @*<div class="row mb-3 text-center ">
+                        <div class="col-md-12">
+                            <label for="description" class="form-label fw-bold text-dark">
+                                Reason for Rejection:
+                            </label>
+                                                   
+                             <textarea class="form-control form-control-sm shadow-sm text-dark bg-light" id="modalreason" name="Description" rows="1" readonly></textarea>
+
+                            </div>
+                        </div>*@
+
 
                     <div class="text-center mt-4 ">
                         <button id="rejectBtn" class="btn btn-danger px-4 btn-sm"> Reject</button>
@@ -670,6 +698,8 @@
                 $('#modalPlanName').text(data.PlanName || '');
                 $('#modalPlanCode').text(data.MRPCode || '');
                 $('#modalPlanyear').text(data.Year || '');  
+                $('#modalreason').text(data.Reasonforrejection || '');  
+
                 
        
                 //$('#modalfromdate').text(data.FromDate);
