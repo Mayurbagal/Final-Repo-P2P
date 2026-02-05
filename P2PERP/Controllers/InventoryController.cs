@@ -6,10 +6,13 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Net.Mail;
+using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 using static P2PLibray.Inventory.Inventory;
+using System.IO;
 
 namespace P2PERP.Controllers
 {
@@ -17,8 +20,18 @@ namespace P2PERP.Controllers
     {
         BALInventory bal = new BALInventory();
         // GET: InventoryP2P
+        [Route("Inventory/InventoryDashboard")]
+        [HttpGet]
         public ActionResult Index()
         {
+            var RoleId = Convert.ToInt32(Session["RoleId"]);
+
+            switch (RoleId)
+            {
+                case 2: return View();
+                case 3: return RedirectToAction("ReceiveMaterialDRB");
+                case 4: return RedirectToAction("ShowStocklevelMHB");
+            }
             return View();
         }
 
@@ -51,6 +64,55 @@ namespace P2PERP.Controllers
             }
             return View();
         }
+
+
+        [Route("Inventory/SendMail")]
+        [HttpGet]
+        public ActionResult SendMailHSB()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public ActionResult SendMailHSB(HttpPostedFileBase attachment, string toEmail, string subject, string messageBody)
+        {
+            try
+            {
+                string fromEmail = System.Configuration.ConfigurationManager.AppSettings["SenderEmail"];
+                string password = System.Configuration.ConfigurationManager.AppSettings["SenderPassword"];
+
+                MailMessage mail = new MailMessage();
+                mail.From = new MailAddress(fromEmail);
+                mail.To.Add(toEmail);
+                mail.Subject = subject;
+                mail.Body = messageBody;
+                mail.IsBodyHtml = true;
+
+                // Add attachment if provided
+                if (attachment != null && attachment.ContentLength > 0)
+                {
+                    string fileName = Path.GetFileName(attachment.FileName);
+                    mail.Attachments.Add(new Attachment(attachment.InputStream, fileName));
+                }
+
+                SmtpClient smtp = new SmtpClient("smtp.gmail.com")
+                {
+                    Port = 587,
+                    Credentials = new NetworkCredential(fromEmail, password),
+                    EnableSsl = true
+                };
+
+                smtp.Send(mail);
+                ViewBag.Status = "Email sent successfully!";
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Status = "Error: " + ex.Message;
+            }
+
+            return View();
+        }
+
         #endregion
 
         #region Rutik
@@ -126,6 +188,13 @@ namespace P2PERP.Controllers
             var result = await bal.GetTotalBinHSB();
             return Json(result, JsonRequestBehavior.AllowGet);
         }
+
+        // Get inventory dashboard metrics (Value-based)
+        public async Task<JsonResult> GetInventoryDashboardMetricsHSB(DateTime? fromDate, DateTime? toDate, string category)
+        {
+            var data = await bal.GetInventoryDashboardMetricsHSB(fromDate, toDate, category);
+            return Json(data, JsonRequestBehavior.AllowGet);
+        }
         #endregion
 
         #region Divyani
@@ -155,8 +224,8 @@ namespace P2PERP.Controllers
                     InventoryDRB ReceiveMaterial = new InventoryDRB
                     {
                         GRNCode = dr["GRNCode"].ToString(),
-                        AddedDate = Convert.ToDateTime(dr["AddedDate"]).ToString("yyyy-MM-dd"),
-                        StatusName = dr["StatusName"].ToString(),
+                        SupplierName = dr["SupplierName"].ToString(),
+                        AddedDate = Convert.ToDateTime(dr["AddedDate"]).ToString("dd/MM/yyyy"),
                     };
 
                     ReceiveMaterialList.Add(ReceiveMaterial);
@@ -205,7 +274,15 @@ namespace P2PERP.Controllers
         public async Task<JsonResult> GetBinBasedOnItemDRB(string itemcode)
         {
             var bins = await bal.GetBins(itemcode);
-            return Json(bins,JsonRequestBehavior.AllowGet);
+            return Json(bins, JsonRequestBehavior.AllowGet);
+        }
+
+        // Loads the Issue In-House view
+        [HttpGet]
+        public async Task<JsonResult> GetBinNameItemDRB(string itemcode)
+        {
+            var bins = await bal.GetBinsName(itemcode);
+            return Json(bins, JsonRequestBehavior.AllowGet);
         }
 
         // Gets the list of Departments from DB and returns JSON
@@ -300,12 +377,15 @@ namespace P2PERP.Controllers
 
         // Gets the list of Bins for a given Row
         [HttpGet]
-        public async Task<JsonResult> GetBinDRB(string Rowcode)
+        public async Task<JsonResult> GetBinDRB(string RowCode, string GRNItemCode)
         {
-            List<InventoryBinDRB> grnItemsList = await bal.GetBinDRB(Rowcode);
-
-            return Json(grnItemsList, JsonRequestBehavior.AllowGet);
+            List<InventoryBinDRB> bins = await bal.GetBinDRB(RowCode, GRNItemCode);
+            return Json(bins, JsonRequestBehavior.AllowGet);
         }
+
+
+        // Gets the list of Bins for a given Row
+
 
         // Gets the Issue In-House items based on Status Id
         [HttpGet]
@@ -374,6 +454,9 @@ namespace P2PERP.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
+
+
 
         #endregion
 
@@ -507,16 +590,14 @@ namespace P2PERP.Controllers
         /// <summary>
         /// Retrieves detailed list of items for a specific requirement
         /// </summary>
-        /// <param name="id">Stock Requirement ID</param>
-        public async Task<ActionResult> ViewReqMasterListRHK(int id)
+
+        public async Task<ActionResult> ViewReqMasterListRHK()
         {
             try
             {
-                // Debug logging
-                Console.WriteLine($"ViewReqMasterList called with id: {id}");
 
                 // Get detailed requirement data from business layer
-                DataSet ds = await bal.ViewReqMasterRHK(id);
+                DataSet ds = await bal.ViewReqMasterRHK();
 
                 Console.WriteLine($"DataSet tables count: {ds?.Tables?.Count}");
                 if (ds != null && ds.Tables.Count > 0)
@@ -537,8 +618,10 @@ namespace P2PERP.Controllers
                             ItemName = r["ItemName"].ToString(),
                             Description = r["Description"].ToString(),
                             RequiredQuantity = r["RequiredQuantity"].ToString(),
-                            RequiredDate = Convert.ToDateTime(r["RequiredDate"]).ToString("yyyy-MM-dd"),
-                            RequestType = r["RequestType"].ToString()
+                            RequiredDate = Convert.ToDateTime(r["RequiredDate"]),
+                            RequestType = r["RequestType"].ToString(),
+                            AddedBy = r["FullName"].ToString(),
+                            AddedDate = Convert.ToDateTime(r["AddedDate"])
                         });
                     }
                 }
@@ -640,10 +723,10 @@ namespace P2PERP.Controllers
             // Return JSON data for client-side display
             return Json(new { data = reqlist }, JsonRequestBehavior.AllowGet);
         }
-    #endregion Rushikesh
+        #endregion Rushikesh
 
         #region Akash
-    
+
         /// <summary>
         /// Gets current stock report data (JSON result).
         /// </summary>
@@ -791,8 +874,12 @@ namespace P2PERP.Controllers
 
                     if (Success)
                         return Json(new { success = true, message = Message, newId = NewId });
-                    else
-                        return Json(new { success = false, message = Message });
+
+                    // ✅ If duplicate name detected
+                    if (Message.Contains("already"))
+                        return Json(new { success = false, message = Message, field = "WarehouseName" });
+
+                    return Json(new { success = false, message = Message });
                 }
                 return Json(new { success = false, message = "Invalid data" });
             }
@@ -801,6 +888,7 @@ namespace P2PERP.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
 
 
 
@@ -829,8 +917,12 @@ namespace P2PERP.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    await bal.UpdateWarehouseAsyncSK(model);
-                    return Json(new { success = true, message = "Warehouse updated successfully" });
+                    var (Success, Message) = await bal.UpdateWarehouseAsyncSK(model);
+
+                    if (Success)
+                        return Json(new { success = true, message = Message });
+
+                    return Json(new { success = false, message = Message, field = "WarehouseName" });
                 }
                 return Json(new { success = false, message = "Invalid data" });
             }
@@ -839,6 +931,7 @@ namespace P2PERP.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
         //        View Warehouse Details
         [HttpGet]
         public async Task<ActionResult> ViewWarehouseSK(int id)
@@ -962,6 +1055,7 @@ namespace P2PERP.Controllers
         {
             model.AddedBy = Session["StaffCode"].ToString();
             model.AddedDate = DateTime.Now;
+
             try
             {
                 var result = await bal.SaveRackAsyncSK(model);
@@ -981,6 +1075,7 @@ namespace P2PERP.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
+
         //    THIS IS USED FOR VIEW AND UPDATE USING ID    RACK
         public async Task<ActionResult> GetRackByIdSKK(int id)
         {
@@ -1183,9 +1278,23 @@ namespace P2PERP.Controllers
             model.AddedDate = DateTime.Now;
 
             System.Diagnostics.Debug.WriteLine("Description from UI: " + model.Descriptions);
+
             var (success, message) = await bal.SaveBinAsyncSK(model);
-            return Json(new { success, message });
+
+            // ✅ If message indicates validation or constraint issue, mark as failure
+            if (message.Contains("Bin with same name") ||
+                message.Contains("Max Quantity") ||
+                message.Contains("Cannot update") ||
+                message.Contains("required") ||
+                !success)
+            {
+                return Json(new { success = false, message });
+            }
+
+            // ✅ Otherwise treat as success
+            return Json(new { success = true, message });
         }
+
 
 
         //   THIS IS USED BY UPDATE AND VIEW FOR BIN 
@@ -1259,15 +1368,12 @@ namespace P2PERP.Controllers
             {
                 try
                 {
-                    bool isSaved = await bal.AddSectionAsyncSK(model);
-                    if (isSaved)
-                    {
-                        return Json(new { success = true, message = "Section added successfully!" });
-                    }
-                    else
-                    {
-                        return Json(new { success = false, message = "Failed to save section." });
-                    }
+                    var (Success, Message) = await bal.AddSectionAsyncSK(model);
+
+                    if (Success)
+                        return Json(new { success = true, message = Message });
+
+                    return Json(new { success = false, message = Message, field = "SectionName" });
                 }
                 catch (Exception ex)
                 {
@@ -1276,6 +1382,7 @@ namespace P2PERP.Controllers
             }
             return Json(new { success = false, message = "Invalid data." });
         }
+
 
         //    THIS IS USED BY UPDATE AND VIEW BY USING ID 
         [HttpGet]
@@ -1306,21 +1413,19 @@ namespace P2PERP.Controllers
         {
             try
             {
-                var result = await bal.UpdateSectionAsyncSK(model);
-                if (result)
-                {
-                    return Json(new { success = true, message = "Section updated successfully!" });
-                }
-                else
-                {
-                    return Json(new { success = false, message = "Failed to update section." });
-                }
+                var (Success, Message) = await bal.UpdateSectionAsyncSK(model);
+
+                if (Success)
+                    return Json(new { success = true, message = Message });
+
+                return Json(new { success = false, message = Message, field = "SectionName" });
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
 
         //  DELETE SECTION
 
@@ -1513,7 +1618,7 @@ namespace P2PERP.Controllers
         {
             return View();
         }
-         
+
         // Fetches all MRP plan headers for manager approval.
         [HttpGet]
         public async Task<JsonResult> FetchPlanDetailsMHB()
@@ -1746,13 +1851,16 @@ namespace P2PERP.Controllers
                     itemcode = updateitem.ItemCode,
                     name = updateitem.ItemName,
                     category = updateitem.ItemCategoryId,
+                    categoryname = updateitem.ItemCategory,
                     status = updateitem.ItemStatusId,
+                    Status = updateitem.Status,
                     uom = updateitem.UOMId,
                     descri = updateitem.Description,
                     unitR = updateitem.UnitRates,
                     recQ = updateitem.RecorderQuantity,
                     minQ = updateitem.MinQuantity,
                     itemby = updateitem.ItemMakeId,
+                    itemmake = updateitem.ItemMake,
                     exp = updateitem.ExpiryDays,
                     isqua = updateitem.ISQualityBit,
                     hsn = updateitem.HSNCode,
@@ -1808,10 +1916,7 @@ namespace P2PERP.Controllers
             }
         }
 
-        // Fix for CS0029: Cannot implicitly convert type 'void' to 'int'
-        // The method `AddItemOJ` in `BALInventory` has a return type of `void`.
-        // Update the code to remove the assignment to `result` since the method does not return a value.
-
+        // Adds or updates item details
         public async Task<ActionResult> AddItemOJ(InventoryOJ objn)
         {
             objn.StaffCode = Session["StaffCode"].ToString();
@@ -1884,6 +1989,7 @@ namespace P2PERP.Controllers
         }
 
 
+        // Main Category View
         public ActionResult CategorySSG()
         {
             return View();
@@ -1958,6 +2064,8 @@ namespace P2PERP.Controllers
             return Json(new { success = true, message = "Category created successfully." });
         }
 
+
+
         // Update Category POST
         [HttpPost]
         public async Task<JsonResult> UpdateCategorySSG(InventorySSG objCategory)
@@ -1985,6 +2093,8 @@ namespace P2PERP.Controllers
             var data = await bal.ALLTaxRatesSSG();
             return Json(data, JsonRequestBehavior.AllowGet);
         }
+
+
 
 
 
